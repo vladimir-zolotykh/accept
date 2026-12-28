@@ -4,7 +4,6 @@
 from __future__ import annotations
 from typing import Iterator
 import re
-import pytest
 
 
 class Symbol:
