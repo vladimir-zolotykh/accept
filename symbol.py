@@ -30,7 +30,7 @@ class Symbol:
             return NotImplemented
 
     def __repr__(self):
-        return f"{type(self).__name__}({self.name}, {self.pat})"
+        return f"{type(self).__name__}({self.name})"
 
 
 for name, pat in [
@@ -59,7 +59,7 @@ class Token:
             return NotImplemented
 
     def __repr__(self):
-        return f"{type(self).__name__}({self.sym}, {self.val})"
+        return f"{type(self).__name__}({self.sym}, {self.val!r})"
 
 
 def iter_tokens(sexpr: str) -> Iterator[Token]:
