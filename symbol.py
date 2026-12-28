@@ -54,6 +54,9 @@ class Token:
             self.val = val
 
     def __eq__(self, other):
+        assert isinstance(other, (Token, Symbol, str))
+        if isinstance(other, str):
+            assert other in ("PLUS", "MINUS", "MUL", "DIV")
         if isinstance(other, type(self)):
             return self.__dict__ == other.__dict__
         else:

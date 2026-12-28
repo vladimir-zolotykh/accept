@@ -3,7 +3,7 @@
 # PYTHON_ARGCOMPLETE_OK
 from typing import Iterator
 from symbol import Symbol, Token, iter_tokens
-from node import Node, Num, Plus, Minus, Mul, Div
+from node import Node, Num, BinOp, Plus, Minus, Mul, Div
 
 NUM = Symbol("NUM")
 PLUS = Symbol("PLUS")
@@ -28,14 +28,14 @@ class Parser:
     def expr(self) -> Node:
         res: Node = self.term()
         while self._accept(PLUS, MINUS):
-            cls = Plus if self.prev == PLUS else Minus
+            cls: type[BinOp] = Plus if self.prev == PLUS else Minus
             res = cls(res, self.term())
         return res
 
     def term(self) -> Node:
         res: Node = self.factor()
         while self._accept(MUL, DIV):
-            cls = Mul if self.prev == MUL else Div
+            cls: type[BinOp] = Mul if self.prev == MUL else Div
             res = cls(res, self.factor())
         return res
 
