@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# PYTHON_ARGCOMPLETE_OK
+from typing import Iterator
+from symbol import Symbol, Token, iter_tokens
+from node import Node, Num, Plus, Minus, Mul, Div
+
+NUM = Symbol("NUM")
+PLUS = Symbol("PLUS")
+MINUS = Symbol("MINUS")
+MUL = Symbol("MUL")
+DIV = Symbol("Div")
+LPAREN = Symbol("LPAREN")
+RPAREN = Symbol("RPAREN")
+
+
+class Parser:
+    def __init__(self):
+        self.tokens: Iterator[Token] = None
+        self.tok: Token | None = None  # current
+        self.prev: Token | None = None  # tok before tok
+
+    def parse(self, sexpr: str) -> Node:
+        self.tokens = iter_tokens(sexpr)
+        self._advance()
+        return self.expr()
+
+    def expr(self) -> Node:
+        res: Node = self.term()
+        while self._accept(PLUS, MINUS):
+            cls = Plus if self.prev == PLUS else Minus
+            res = cls(res, self.term())
+        return res
+
+    def term(self) -> Node:
+        res: Node = self.factor()
+        while self._accept(MUL, DIV):
+            cls = Mul if self.prev == MUL else Div
+            res = cls(res, self.factor())
+        return res
+
+    def factor(self) -> Node:
+        if self._accept(LPAREN):
+            res = self.expr()
+            self._expect(RPAREN)
+        elif self._accept(NUM):
+            res = Num(float(self.prev.val))
+        return res
+
+    def _advance(self) -> Token:
+        self.prev, self.tok = self.tok, next(self.tokens, None)
+        return self.tok
+
+    def _accept(self, *expected: Token) -> bool:
+        if self.tok in expected:
+            self._advance()
+            return True
+        else:
+            return False
+
+    def _expect(self, expected: Token) -> None:
+        if self.tok != expected:
+            raise SyntaxError(f"{self.tok!r}: invalid token, expectd {expected}")
+        self._accept(expected)
+
+
+if __name__ == "__main__":
+    n: Node = Parser().parse("2 + (3 * 4) + 5")
+    print(n)
