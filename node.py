@@ -18,6 +18,9 @@ class Num(Node):
         else:
             return NotImplemented
 
+    def __float__(self) -> float:
+        return float(self.val)
+
     def __repr__(self) -> str:
         return f"{type(self).__name__}({self.val})"
 
@@ -32,6 +35,9 @@ class BinOp(Node):
             return self.__dict__ == other.__dict__
         else:
             return NotImplemented
+
+    def __float__(self) -> float:
+        return self._op(float(self.left), float(self.right))
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}({repr(self.left)}, {repr(self.right)})"
