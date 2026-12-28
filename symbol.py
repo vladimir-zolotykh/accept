@@ -4,6 +4,7 @@
 from __future__ import annotations
 from typing import Iterator
 import re
+import pytest
 
 
 class Symbol:
@@ -13,8 +14,9 @@ class Symbol:
         if name not in cls._symbols:
             sym = super().__new__(cls)
             sym.name = name
-            if pat is not None:
-                sym.pat = pat
+            if pat is None:
+                raise TypeError("Provide re pattern")
+            sym.pat = pat
             cls._symbols[name] = sym
         else:
             return cls._symbols[name]
