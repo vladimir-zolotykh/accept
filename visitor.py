@@ -7,21 +7,20 @@ from node import Node, Num, Plus, Minus, Mul, Div
 from parser import Parser
 
 
+class MultiDict(dict):
+    def __setitem__(self, key, val):
+        if (key[:2] == "__" and key[-2:] == "__") or key == "visit":
+            super().__setitem__(key, val)
+        else:
+            sig = signature(val)
+            n = next(islice(iter(sig.parameters.values()), 1, None))
+            super().__setitem__(n.annotation.__name__, val)
+
+
 class VisitorMeta(type):
-    def __new__(mcls, clsname, bases, clsdict):
-        newdict = dict(clsdict)
-        for key, val in clsdict.items():
-            if key[:2] == "__" and key[-2:] == "__":
-                continue
-            elif key == "visitor":
-                continue
-            else:
-                # assert key == '_'
-                sig = signature(val)
-                n = next(islice(iter(sig.parameters.values()), 1, None))
-                newkey = n.annotation.__name__
-                newdict[newkey] = val
-        return super().__new__(mcls, clsname, bases, newdict)
+    @classmethod
+    def __prepare__(mcls, clsname, bases, **kwargs):
+        return MultiDict()
 
 
 class Visitor(metaclass=VisitorMeta):
