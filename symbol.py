@@ -26,7 +26,9 @@ class Symbol:
 
     def __eq__(self, other):
         if isinstance(other, type(self)):
-            return self.__dict__ == other.__dict__
+            return self.name == other.name
+        elif isinstance(other, str):
+            return self.name == other
         else:
             return NotImplemented
 
@@ -59,6 +61,8 @@ class Token:
             assert other in ("PLUS", "MINUS", "MUL", "DIV")
         if isinstance(other, type(self)):
             return self.__dict__ == other.__dict__
+        elif isinstance(other, Symbol):
+            return self.sym == other
         else:
             return NotImplemented
 

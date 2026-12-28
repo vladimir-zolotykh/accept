@@ -9,7 +9,7 @@ NUM = Symbol("NUM")
 PLUS = Symbol("PLUS")
 MINUS = Symbol("MINUS")
 MUL = Symbol("MUL")
-DIV = Symbol("Div")
+DIV = Symbol("DIV")
 LPAREN = Symbol("LPAREN")
 RPAREN = Symbol("RPAREN")
 
@@ -40,11 +40,14 @@ class Parser:
         return res
 
     def factor(self) -> Node:
+        res: Node = None
         if self._accept(LPAREN):
             res = self.expr()
             self._expect(RPAREN)
         elif self._accept(NUM):
             res = Num(float(self.prev.val))
+        else:
+            raise SyntaxError("Expected LPAREN or NUM")
         return res
 
     def _advance(self) -> Token:
