@@ -74,7 +74,6 @@ def show_types(func):
 class Box(metaclass=DispatchMeta):
     @show_types
     def add(self, x: int, y: int) -> int:
-        # print(f"add-int-int({x}, {y})")
         return x + y
 
     @show_types
