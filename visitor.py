@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
+import types
+from typing import get_args
 from itertools import islice
 from inspect import signature
 from node import Node, Num, Plus, Minus, Mul, Div
@@ -14,7 +16,11 @@ class MultiDict(dict):
         else:
             sig = signature(val)
             n = next(islice(iter(sig.parameters.values()), 1, None))
-            super().__setitem__(n.annotation.__name__, val)
+            if isinstance((anno := n.annotation), types.UnionType):
+                for typ in get_args(anno):
+                    super().__setitem__(typ.__name__, val)
+            else:
+                super().__setitem__(anno.__name__, val)
 
 
 class VisitorMeta(type):
@@ -36,16 +42,7 @@ class Visitor(metaclass=VisitorMeta):
     def _(self, n: Num) -> float:
         return n.val
 
-    def _(self, n: Plus) -> float:
-        return type(n)._op(self.visit(n.left), self.visit(n.right))
-
-    def _(self, n: Minus) -> float:
-        return type(n)._op(self.visit(n.left), self.visit(n.right))
-
-    def _(self, n: Mul) -> float:
-        return type(n)._op(self.visit(n.left), self.visit(n.right))
-
-    def _(self, n: Div) -> float:
+    def _(self, n: Plus | Minus | Mul | Div) -> float:
         return type(n)._op(self.visit(n.left), self.visit(n.right))
 
 
