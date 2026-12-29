@@ -3,6 +3,7 @@
 # PYTHON_ARGCOMPLETE_OK
 from types import MethodType
 from typing import Callable
+from functools import wraps
 from inspect import signature, _empty
 
 
@@ -49,23 +50,45 @@ class DispatchMeta(type):
         return MultiDict()
 
 
+def show_types(func):
+    sig = signature(func)
+
+    @wraps(func)
+    def wrapper(*args):
+        typ = [func.__name__]
+        bound = sig.bind(*args)
+        for name, parm in sig.parameters.items():
+            if name == "self":
+                continue
+            typ.append(parm.annotation.__name__)
+            if parm.default is not _empty and name not in bound.arguments:
+                typ.append(f"[{parm.default}]")
+        dash_name = "-".join([func.__name__] + typ)
+        print(f"{dash_name}")
+        res = func(*args)
+        return res
+
+    return wrapper
+
+
 class Box(metaclass=DispatchMeta):
+    @show_types
     def add(self, x: int, y: int) -> int:
-        print(f"add-int-int({x}, {y})")
+        # print(f"add-int-int({x}, {y})")
         return x + y
 
+    @show_types
     def add(self, x: float, y: float = 3.7) -> float:  # noqa: F811
-        print(f"add-float-float({x}, {y})")
         return x + y
 
+    @show_types
     def add(self, x: str, y: str) -> float:  # noqa: F811
-        print(f"add-str-str({x}, {y})")
         return x + y
 
 
 if __name__ == "__main__":
     box = Box()
-    print(box.add(3, 5))
-    print(box.add(11.12, 17.18))
-    print(box.add(22.5))
-    print(box.add("one", "two"))
+    box.add(3, 5)
+    box.add(11.12, 17.18)
+    box.add(22.5)
+    box.add("one", "two")
