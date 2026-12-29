@@ -49,7 +49,7 @@ class DispatchMeta(type):
         return MultiDict()
 
 
-class Box:
+class Box(metaclass=DispatchMeta):
     def add(self, x: int, y: int) -> int:
         print(f"add-int-int({x}, {y})")
         return x + y
