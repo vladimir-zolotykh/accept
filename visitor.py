@@ -37,16 +37,16 @@ class Visitor(metaclass=VisitorMeta):
         return n.val
 
     def _(self, n: Plus) -> float:
-        return Plus._op(self.visit(n.left), self.visit(n.right))
+        return type(n)._op(self.visit(n.left), self.visit(n.right))
 
     def _(self, n: Minus) -> float:
-        return Minus._op(self.visit(n.left), self.visit(n.right))
+        return type(n)._op(self.visit(n.left), self.visit(n.right))
 
     def _(self, n: Mul) -> float:
-        return Mul._op(self.visit(n.left), self.visit(n.right))
+        return type(n)._op(self.visit(n.left), self.visit(n.right))
 
     def _(self, n: Div) -> float:
-        return Div._op(self.visit(n.left), self.visit(n.right))
+        return type(n)._op(self.visit(n.left), self.visit(n.right))
 
 
 if __name__ == "__main__":
