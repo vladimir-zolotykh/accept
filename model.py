@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from abc import ABC, abstractmethod
+from functools import wraps
 import pytest
 
 
@@ -13,7 +14,9 @@ class Field(ABC):
         def validate(self, val):
             super(cls, self).validate(val)
 
-        if not hasattr(cls, "validate"):
+        if hasattr(cls, "validate"):
+            cls.validate = deco_validate(cls)(cls.validate)
+        else:
             cls.validate = validate
         super().__init_subclass__(**kwargs)
 
@@ -31,11 +34,22 @@ class Field(ABC):
         setattr(instance, self.name, val)
 
 
+def deco_validate(cls):
+    def decorate(func):
+        @wraps(func)
+        def wrapper(self, val):
+            func(self, val)
+            super(cls, self).validate(val)
+
+        return wrapper
+
+    return decorate
+
+
 class Typed(Field):
     def validate(self, val) -> None:
         if not isinstance(val, self.reqtype):
             raise TypeError(f"{val!r}: must be of type {self.reqtype}")
-        super().validate(val)
 
 
 class Integer(Typed):
@@ -57,7 +71,6 @@ class Sized(Field):
     def validate(self, val):
         if len(val) > self.size:
             raise ValueError(f"{val!r} must not exceed {self.size} characters")
-        super().validate(val)
 
 
 class SizedString(String, Sized):
@@ -68,7 +81,6 @@ class Unsigned(Field):
     def validate(self, val):
         if val < 0:
             raise ValueError(f"{val!r}: must be positive")
-        super().validate(val)
 
 
 class UnsignedInteger(Integer, Unsigned):
