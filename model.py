@@ -97,7 +97,22 @@ if __name__ == "__main__":
     print(s.name, s.shares, s.price)
 
 
-def test_mode_shares():
+def test_model_price():
+    class S:
+        price = UnsignedFloat()
+
+        def __init__(self, price):
+            self.price = price
+
+    s = S(91.1)
+    assert s.price == 91.1
+    with pytest.raises(TypeError, match="must be of type <class 'float'>"):
+        s.price = "expensive"
+    with pytest.raises(ValueError, match="must be positive"):
+        s.price = -91.1
+
+
+def test_model_shares():
     class S:
         shares = UnsignedInteger()
 
