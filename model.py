@@ -6,6 +6,18 @@ from functools import wraps
 import pytest
 
 
+def after_validate(cls):
+    def decorate(func):
+        @wraps(func)
+        def wrapper(self, val):
+            func(self, val)
+            super(cls, self).validate(val)
+
+        return wrapper
+
+    return decorate
+
+
 class Field(ABC):
     def __set_name__(self, owner, name):
         self.name = "sys_" + name
@@ -15,7 +27,7 @@ class Field(ABC):
             super(cls, self).validate(val)
 
         if hasattr(cls, "validate"):
-            cls.validate = deco_validate(cls)(cls.validate)
+            cls.validate = after_validate(cls)(cls.validate)
         else:
             cls.validate = validate
         super().__init_subclass__(**kwargs)
@@ -32,18 +44,6 @@ class Field(ABC):
     def __set__(self, instance, val):
         self.validate(val)
         setattr(instance, self.name, val)
-
-
-def deco_validate(cls):
-    def decorate(func):
-        @wraps(func)
-        def wrapper(self, val):
-            func(self, val)
-            super(cls, self).validate(val)
-
-        return wrapper
-
-    return decorate
 
 
 class Typed(Field):
