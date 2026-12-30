@@ -97,6 +97,21 @@ if __name__ == "__main__":
     print(s.name, s.shares, s.price)
 
 
+def test_mode_shares():
+    class S:
+        shares = UnsignedInteger()
+
+        def __init__(self, shares):
+            self.shares = shares
+
+    s = S(50)
+    assert s.shares == 50
+    with pytest.raises(TypeError, match="must be of type <class 'int'>"):
+        s.shares = "few"
+    with pytest.raises(ValueError, match="must be positive"):
+        s.shares = -10
+
+
 def test_model_name():
     class S:
         name = SizedString()
