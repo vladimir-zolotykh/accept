@@ -57,6 +57,7 @@ class Sized(Field):
     def validate(self, val):
         if len(val) > self.size:
             raise ValueError(f"{val!r} must not exceed {self.size} characters")
+        super().validate(val)
 
 
 class SizedString(String, Sized):
@@ -67,6 +68,7 @@ class Unsigned(Field):
     def validate(self, val):
         if val < 0:
             raise ValueError(f"{val!r}: must be positive")
+        super().validate(val)
 
 
 class UnsignedInteger(Integer, Unsigned):
