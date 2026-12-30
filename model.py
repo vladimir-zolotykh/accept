@@ -49,7 +49,7 @@ class String(Typed):
         super().validate(val)
 
 
-def Sized(Field):
+class Sized(Field):
     def __init__(self, size=8):
         self.size = size
 
@@ -92,4 +92,4 @@ class Stock:
 
 if __name__ == "__main__":
     s = Stock("ACME", 50, 91.1)
-    print(s.name)
+    print(s.name, s.shares, s.price)
