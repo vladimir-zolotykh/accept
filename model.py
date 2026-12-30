@@ -5,9 +5,20 @@ from abc import ABC, abstractmethod
 import pytest
 
 
+def validate(cls):
+    def validate(self, val):
+        super(cls, self).validate(val)
+
+    cls.validate = validate
+    return cls
+
+
 class Field(ABC):
     def __set_name__(self, owner, name):
         self.name = "sys_" + name
+
+    # def __init_subclass__(cls, **kwargs):
+    #     super().__init_subclass__(**kwargs)
 
     def __get__(self, instance, owner=None):
         if instance is None:
@@ -30,25 +41,19 @@ class Typed(Field):
         super().validate(val)
 
 
+@validate
 class Integer(Typed):
     reqtype = int
 
-    def validate(self, val):
-        super().validate(val)
 
-
+@validate
 class Float(Typed):
     reqtype = float
 
-    def validate(self, val):
-        super().validate(val)
 
-
+@validate
 class String(Typed):
     reqtype = str
-
-    def validate(self, val):
-        super().validate(val)
 
 
 class Sized(Field):
@@ -60,9 +65,9 @@ class Sized(Field):
             raise ValueError(f"{val!r} must not exceed {self.size} characters")
 
 
+@validate
 class SizedString(String, Sized):
-    def validate(self, val):
-        super().validate(val)
+    pass
 
 
 class Unsigned(Field):
@@ -71,14 +76,14 @@ class Unsigned(Field):
             raise ValueError(f"{val!r}: must be positive")
 
 
+@validate
 class UnsignedInteger(Integer, Unsigned):
-    def validate(self, val):
-        super().validate(val)
+    pass
 
 
+@validate
 class UnsignedFloat(Float, Unsigned):
-    def validate(self, val):
-        super().validate(val)
+    pass
 
 
 class Stock:
