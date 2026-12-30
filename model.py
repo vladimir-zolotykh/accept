@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from abc import ABC, abstractmethod
+import pytest
 
 
 class Field(ABC):
@@ -25,7 +26,8 @@ class Field(ABC):
 class Typed(Field):
     def validate(self, val) -> None:
         if not isinstance(val, self.reqtype):
-            raise f"{val!r}: must be of type {self.reqtype}"
+            raise TypeError(f"{val!r}: must be of type {self.reqtype}")
+        super().validate(val)
 
 
 class Integer(Typed):
@@ -55,7 +57,7 @@ class Sized(Field):
 
     def validate(self, val):
         if len(val) > self.size:
-            raise ValueError(f"{val!r} mult not exceed {self.size} characters")
+            raise ValueError(f"{val!r} must not exceed {self.size} characters")
 
 
 class SizedString(String, Sized):
@@ -93,3 +95,18 @@ class Stock:
 if __name__ == "__main__":
     s = Stock("ACME", 50, 91.1)
     print(s.name, s.shares, s.price)
+
+
+def test_model_name():
+    class S:
+        name = SizedString()
+
+        def __init__(self, name):
+            self.name = name
+
+    s = S("ACME")
+    assert s.name == "ACME"
+    with pytest.raises(TypeError, match="must be of type <class 'str'>"):
+        s.name = 10
+    with pytest.raises(ValueError, match="must not exceed 8 characters"):
+        s.name = "ABRACADABRA"
