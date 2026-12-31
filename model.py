@@ -6,7 +6,7 @@ from functools import wraps
 import pytest
 
 
-def after_validate(cls):
+def chain_validate(cls):
     def decorate(func):
         @wraps(func)
         def wrapper(self, val):
@@ -24,12 +24,12 @@ class Field(ABC):
 
     def __init_subclass__(cls, **kwargs):
         def validate(self, val):
-            super(cls, self).validate(val)
+            pass
 
         if hasattr(cls, "validate"):
-            cls.validate = after_validate(cls)(cls.validate)
+            cls.validate = chain_validate(cls)(cls.validate)
         else:
-            cls.validate = validate
+            cls.validate = chain_validate(cls)(validate)
         super().__init_subclass__(**kwargs)
 
     def __get__(self, instance, owner=None):
